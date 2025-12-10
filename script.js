@@ -150,11 +150,20 @@ const GameController = function( player1 = "player1", player2 = "player2"){
             boardDiv.classList.add('hide');
         }
         resultDiv.textContent = `${player.name} is the winner of this Game`;
-        console.log(``);
+        //console.log(``);
     }
 
     const showGameTied = function(){
-        console.log(`the game was a tie`);
+        const boardDiv = document.querySelector('.game-board');
+        const resultDiv = document.getElementById('result-div');
+        if (resultDiv.classList.contains('hide')){
+            resultDiv.classList.remove('hide');
+        }
+        if (!boardDiv.classList.contains('hide')){
+            boardDiv.classList.add('hide');
+        }
+        resultDiv.textContent = `the game was a tie`;
+        //console.log(``);
     }
 
     const playRound = (row, column) => {
