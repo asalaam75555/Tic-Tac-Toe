@@ -56,7 +56,7 @@ function GameBoard(){
             let j = 2;
             let i = 0;
             let k = 0;
-            while (i < 3 && j > 0){
+            while (i < 3 && j >= 0){
                 if (gameBoard[i][j].getValue() === playerMarker)
                     count += 1;
                 i++;
@@ -95,11 +95,20 @@ function GameBoard(){
         return checkrRow() || checkColumn() || checkDiagonal() || ifCellsAvaialable();
     }
 
+    function refreshGameBoard () {
+        for(let i = 0; i < 3; i++){
+            for(let j = 0; j < 3; j++){
+                gameBoard[i][j].mark("");
+            }
+        }
+    }
+
     return{
         getGameBoard,
         addMark,
         printBoard,
-        checkIfGameEnd
+        checkIfGameEnd,
+        refreshGameBoard
     }
 }
 
@@ -143,26 +152,40 @@ const GameController = function( player1 = "player1", player2 = "player2"){
     const endGame = function(player){
         const boardDiv = document.querySelector('.game-board');
         const resultDiv = document.getElementById('result-div');
+        const playerTurnDiv = document.getElementById('active-player');
+
         if (resultDiv.classList.contains('hide')){
             resultDiv.classList.remove('hide');
         }
         if (!boardDiv.classList.contains('hide')){
             boardDiv.classList.add('hide');
         }
+
+        if (!playerTurnDiv.classList.contains('hide')){
+            playerTurnDiv.classList.add('hide');
+        }
+
         resultDiv.textContent = `${player.name} is the winner of this Game`;
+        board.refreshGameBoard();
         //console.log(``);
     }
 
     const showGameTied = function(){
         const boardDiv = document.querySelector('.game-board');
         const resultDiv = document.getElementById('result-div');
+        const playerTurnDiv = document.getElementById('active-player');
+
         if (resultDiv.classList.contains('hide')){
             resultDiv.classList.remove('hide');
         }
         if (!boardDiv.classList.contains('hide')){
             boardDiv.classList.add('hide');
         }
+        if (!playerTurnDiv.classList.contains('hide')){
+            playerTurnDiv.classList.add('hide');
+        }
         resultDiv.textContent = `the game was a tie`;
+        board.refreshGameBoard()
         //console.log(``);
     }
 
@@ -187,8 +210,8 @@ const GameController = function( player1 = "player1", player2 = "player2"){
     return{
         playRound,
         getActivePlayer,
-        getBoard : board.getGameBoard
-
+        getBoard : board.getGameBoard,
+        resetBoard: board.refreshGameBoard
     }
 }
 
@@ -209,9 +232,9 @@ const Cell = function(){
 }
 
 const DisplayController = function(){
-    const player1Name = prompt("please enter player 1 name");
-    const player2Name = prompt("please enter player 2 name");
-    const game = GameController(player1Name || undefined, player2Name || undefined);
+    let player1Name = prompt("please enter player 1 name");
+    let player2Name = prompt("please enter player 2 name");
+    let game = GameController(player1Name || undefined, player2Name || undefined);
     const playerTurnDiv = document.getElementById('active-player');
     const boardDiv = document.querySelector('.game-board'); 
 
@@ -225,7 +248,7 @@ const DisplayController = function(){
         const gameBoard = game.getBoard();
         const player = game.getActivePlayer();
 
-        playerTurnDiv.textContent = `${player.name}'s tun...`;
+        playerTurnDiv.textContent = `${player.name}'s turn...`;
 
         gameBoard.forEach((row, rowIndex) => {
             row.forEach((cell, columnIndex) => {
@@ -250,19 +273,30 @@ const DisplayController = function(){
         }
     } 
     boardDiv.addEventListener('click', clickHandlerBoard);
+
+    const startResetButton = document.getElementById('start-reset-button');
+    
+    function clickHandlerStartResetButton(e) {
+        const resultDiv = document.getElementById('result-div');
+        if (!resultDiv.classList.contains('hide')){
+            resultDiv.classList.add('hide');
+            resultDiv.textContent = "";
+        }
+        if (boardDiv.classList.contains('hide')){
+            boardDiv.classList.remove('hide');
+        }
+        if (playerTurnDiv.classList.contains('hide')){
+            playerTurnDiv.classList.remove('hide');
+        }
+        game.resetBoard();
+        updateScreen();
+    }
+    startResetButton.addEventListener('click', clickHandlerStartResetButton);
+
     updateScreen();
 }
 
-const startResetButton = document.getElementById('start-reset-button');
-function clickHandlerStartResetButton(e) {
-    const boardDiv = document.querySelector('.game-board'); 
-    const resultDiv = document.getElementById('result-div');
-    if (!resultDiv.classList.contains('hide')){
-        resultDiv.classList.add('hide');
-    }
-    if (boardDiv.classList.contains('hide')){
-        boardDiv.classList.remove('hide');
-    }
-    DisplayController();
-}
-startResetButton.addEventListener('click', clickHandlerStartResetButton);
+
+
+
+DisplayController();
